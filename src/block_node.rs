@@ -1413,6 +1413,11 @@ pub fn open_image(
     overlay_path: Option<&str>,
 ) -> io::Result<Box<dyn BlockNode>> {
     let cdrom = kind == ImageKind::Cdrom;
+    // wasm: the host page serves images named `host:N`; there is no filesystem.
+    #[cfg(target_family = "wasm")]
+    if let Some(id) = crate::wasm_host::host_disk_id(path) {
+        return Ok(Box::new(crate::wasm_host::HostDisk::open(id)?));
+    }
     if crate::http_disk::is_url(path) {
         return if cdrom {
             crate::http_disk::open(path)

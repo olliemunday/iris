@@ -202,7 +202,7 @@ impl ScsiDeviceConfig {
                 .map_err(|before| before.duration());
             Self::ci_run_tag(std::process::id(), started)
         });
-        let path = std::env::temp_dir().join(format!("iris-ci-{run}-scsi{id}.overlay"));
+        let path = host_temp_dir().join(format!("iris-ci-{run}-scsi{id}.overlay"));
         std::path::absolute(&path).unwrap_or(path).to_string_lossy().into_owned()
     }
 
@@ -2789,13 +2789,21 @@ pub struct MachineConfig {
 
 fn default_scsi_deferred_int() -> bool { true }
 
+/// `std::env::temp_dir`, except on wasm, where std has none and panics.
+pub fn host_temp_dir() -> std::path::PathBuf {
+    #[cfg(target_family = "wasm")]
+    { std::path::PathBuf::from("/tmp") }
+    #[cfg(not(target_family = "wasm"))]
+    { std::env::temp_dir() }
+}
+
 /// The CI control socket when none is configured, for iris and iris-ci
 /// alike: `iris.sock` in the host's temporary directory (`$TMPDIR`, or
 /// `/tmp` when it is unset). On Windows, which takes a TCP address here,
 /// a loopback port.
 #[cfg(not(windows))]
 pub fn default_ci_socket() -> String {
-    ci_socket_in(&std::env::temp_dir())
+    ci_socket_in(&host_temp_dir())
 }
 #[cfg(windows)]
 pub fn default_ci_socket() -> String { "127.0.0.1:19851".to_string() }

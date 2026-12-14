@@ -1,0 +1,7 @@
+[package]
+name = "glow-wasm-shim"
+version = "0.17.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]

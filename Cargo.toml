@@ -289,24 +289,18 @@ hostcall = ["dep:iris-hostcall"]
 hostgl = ["hostcall", "dep:iris-hostgl"]
 
 [dependencies]
+gdbstub = { version = "0.7", features = ["std"] }
+gdbstub_arch = "0.3"
 clap = { version = "4", features = ["derive"] }
 log = "0.4"
 env_logger = "0.11"
-winit = "0.30"
-glutin = "0.32"
-glutin-winit = "0.5"
-glow = "0.17"
-raw-window-handle = "0.6"
 rtrb = "0.4"
-socket2 = { version = "0.6", features = ["all"] }
 # The NAT engine's wait for guest frames and host sockets together
 # (src/net/wake.rs): epoll, kqueue or IOCP.
-polling = "3"
 crossbeam-utils = "0.8"
 crossbeam-queue = "0.3"
 bitfield = "0.19"
 # Host sound: our own crate, in this tree with a workspace of its own.
-iris-audio = { path = "iris-audio" }
 serde = { version = "1.0.228", features = ["derive"] }
 serde_json = "1.0"
 toml = "1.0.3"
@@ -324,9 +318,6 @@ spin = "0.9"
 fearless_simd = "0.4.1"
 # rfd >= 0.16 dropped the async-std/tokio runtime features: `xdg-portal` now
 # pulls its own `pollster` executor to block on the portal's async D-Bus calls.
-rfd = { version = "0.17", default-features = false, features = ["xdg-portal"] }
-gdbstub = { version = "0.7", features = ["std"] }
-gdbstub_arch = "0.3"
 cranelift-codegen    = { version = "0.134", optional = true }
 cranelift-frontend   = { version = "0.134", optional = true }
 cranelift-jit        = { version = "0.134", optional = true }
@@ -341,10 +332,7 @@ wgpu = { version = "30", optional = true }
 # The wgpu feature's host-memory buffers (src/wgpu/host.rs): Vulkan memory
 # chosen by type, which wgpu itself does not offer. The version wgpu-hal uses.
 ash = { version = "0.38", optional = true }
-libchdman-rs = { version = "0.289.2", features = ["prebuilt"] }
 pcap = { version = "2", optional = true }
-shared_memory = { package = "shared_memory_extended", version = "0.13" }
-raw_sync      = { version = "0.1" }
 iris-hostcall = { path = "iris-hostcall", optional = true }
 iris-hostgl = { path = "iris-hostgl", optional = true }
 # JUnit reports from `iris-bench run --junit` and the bare-metal suite tests,
@@ -354,6 +342,30 @@ junit-report = "0.9"
 rustyline = { version = "19", optional = true, default-features = false }
 # `http-media`'s client: ring-backed rustls with the bundled Mozilla roots, no gzip.
 ureq = { version = "3.5", optional = true, default-features = false, features = ["rustls"] }
+# Host-only dependencies: not built for wasm (the browser port, emulators/sgi/vm).
+[target.'cfg(not(target_family = "wasm"))'.dependencies]
+winit = "0.30"
+glutin = "0.32"
+glutin-winit = "0.5"
+glow = "0.17"
+raw-window-handle = "0.6"
+socket2 = { version = "0.6", features = ["all"] }
+polling = "3"
+iris-audio = { path = "iris-audio" }
+rfd = { version = "0.17", default-features = false, features = ["xdg-portal"] }
+libchdman-rs = { version = "0.289.2", features = ["prebuilt"] }
+shared_memory = { package = "shared_memory_extended", version = "0.13" }
+raw_sync      = { version = "0.1" }
+
+[target.'cfg(target_family = "wasm")'.dependencies]
+winit-wasm-shim = { path = "third_party/winit-wasm-shim" }
+glow-wasm-shim = { path = "third_party/glow-wasm-shim" }
+iris-audio = { path = "iris-audio", default-features = false }
+# The atomics-based thread parker; the default wasm one cannot block, so every lock panics.
+parking_lot_core = { version = "0.9", features = ["nightly"] }
+shared-memory-wasm-shim = { path = "third_party/shared-memory-wasm-shim" }
+raw-sync-wasm-shim = { path = "third_party/raw-sync-wasm-shim" }
+
 [target.'cfg(target_os = "macos")'.dependencies]
 nokhwa = { version = "0.10", features = ["input-avfoundation"] }
 

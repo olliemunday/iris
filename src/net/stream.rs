@@ -120,6 +120,7 @@ impl std::fmt::Display for StreamEndpoint {
 /// A TCP read half that waits for the socket to be readable instead of
 /// relying on a receive timeout: a read that finds nothing within
 /// [`IO_TICK`] fails with `TimedOut` without having touched the socket.
+#[cfg(not(target_family = "wasm"))]
 #[cfg_attr(not(windows), allow(dead_code))]
 struct PolledRead {
     sock: TcpStream,
@@ -127,6 +128,7 @@ struct PolledRead {
     events: polling::Events,
 }
 
+#[cfg(not(target_family = "wasm"))]
 #[cfg_attr(not(windows), allow(dead_code))]
 impl PolledRead {
     fn new(sock: TcpStream) -> io::Result<Self> {
@@ -137,6 +139,7 @@ impl PolledRead {
     }
 }
 
+#[cfg(not(target_family = "wasm"))]
 impl Read for PolledRead {
     fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
         self.events.clear();
@@ -148,6 +151,7 @@ impl Read for PolledRead {
     }
 }
 
+#[cfg(not(target_family = "wasm"))]
 impl Drop for PolledRead {
     fn drop(&mut self) {
         let _ = self.poller.delete(&self.sock);

@@ -15,13 +15,16 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use parking_lot::{Condvar, Mutex};
+#[cfg(not(target_family = "wasm"))]
 use polling::{AsSource, Event, PollMode, Poller};
 
 pub struct Wake {
     lock: Mutex<()>,
     cvar: Condvar,
     pending: AtomicBool,
+    #[cfg(not(target_family = "wasm"))]
     poller: Poller,
+    #[cfg(not(target_family = "wasm"))]
     next_key: AtomicUsize,
 }
 
@@ -31,7 +34,9 @@ impl Wake {
             lock: Mutex::new(()),
             cvar: Condvar::new(),
             pending: AtomicBool::new(false),
+            #[cfg(not(target_family = "wasm"))]
             poller: Poller::new().expect("iris: cannot create the network wake poller"),
+            #[cfg(not(target_family = "wasm"))]
             next_key: AtomicUsize::new(0),
         })
     }
@@ -42,6 +47,7 @@ impl Wake {
             return; // already signalled and not yet consumed
         }
         // With nobody in the poller, this ends its next wait at once.
+        #[cfg(not(target_family = "wasm"))]
         let _ = self.poller.notify();
         // Taking the lock orders this against a waiter between its check of
         // `pending` and its sleep, so the notify can't slip through the gap.
@@ -69,6 +75,7 @@ impl Wake {
 
     /// The poller `notify` wakes. One thread waits in it, with the host
     /// sockets it registered as `Watched`.
+    #[cfg(not(target_family = "wasm"))]
     pub fn poller(&self) -> &Poller {
         &self.poller
     }
@@ -81,6 +88,9 @@ impl Wake {
 
 /// A host socket in a [`Wake`]'s poller: while it is ready for what it is
 /// watched for, it ends the poller's wait. It leaves the poller when dropped.
+#[cfg(not(target_family = "wasm"))]
+mod watched {
+    use super::*;
 pub(crate) struct Watched<S: AsSource> {
     sock: S,
     wake: Arc<Wake>,
@@ -132,6 +142,10 @@ impl<S: AsSource> Drop for Watched<S> {
         let _ = self.wake.poller.delete(&self.sock);
     }
 }
+
+}
+#[cfg(not(target_family = "wasm"))]
+pub(crate) use watched::Watched;
 
 #[cfg(test)]
 mod tests {

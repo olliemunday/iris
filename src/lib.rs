@@ -1,6 +1,17 @@
 #![allow(dead_code, unused_variables, unused_imports)]
 // `regs!` recurses once per constant, and the Hub register file has 133.
 #![recursion_limit = "256"]
+#![cfg_attr(target_family = "wasm", feature(wasi_ext))]
+
+// Browser build: `winit` is replaced by a crate holding only its physical-key enum.
+#[cfg(target_family = "wasm")]
+extern crate winit_wasm_shim as winit;
+#[cfg(target_family = "wasm")]
+extern crate glow_wasm_shim as glow;
+#[cfg(target_family = "wasm")]
+extern crate shared_memory_wasm_shim as shared_memory;
+#[cfg(target_family = "wasm")]
+extern crate raw_sync_wasm_shim as raw_sync;
 
 #[cfg(all(feature = "lightning", feature = "developer"))]
 compile_error!(
@@ -169,6 +180,8 @@ pub mod ppmem;
 pub mod memory_map;
 pub mod machine;
 pub mod workstation;
+#[cfg(target_family = "wasm")]
+pub mod wasm_host;
 /// The SGI O2 (IP32): its bus and devices -- see `docs/o2-ip32.md` (and, for how it was built, `clanker/devices/ip32-o2-bringup-log.md`).
 /// Not yet wired into `Physical`; `ip32_machine` drives the CPU against it.
 pub mod ip32;
@@ -207,6 +220,10 @@ pub mod bench_runner;
 pub mod junit;
 pub mod guest_steps;
 pub mod cow_disk;
+#[cfg(not(target_family = "wasm"))]
+pub mod chd_disk;
+#[cfg(target_family = "wasm")]
+#[path = "chd_disk_wasm.rs"]
 pub mod chd_disk;
 pub mod block_node;
 pub mod http_disk;
@@ -216,6 +233,7 @@ pub mod irq;
 pub mod host_audio;
 pub mod pci;
 pub mod xtalk;
+#[cfg(not(target_family = "wasm"))]
 pub mod ui;
 pub mod cpu;
 pub mod dev;
@@ -229,7 +247,9 @@ pub mod hostinput;
 pub mod keysym;
 pub mod vnc;
 pub mod compositor;
+#[cfg(not(target_family = "wasm"))]
 pub mod gl_compositor;
+#[cfg(not(target_family = "wasm"))]
 pub mod headless_gl;
 pub mod debug_overlay;
 pub mod disp;

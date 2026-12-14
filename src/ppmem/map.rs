@@ -21,7 +21,8 @@
 
 use std::io;
 
-#[cfg_attr(unix, path = "map_unix.rs")]
+#[cfg_attr(all(unix, not(target_family = "wasm")), path = "map_unix.rs")]
+#[cfg_attr(target_family = "wasm", path = "map_wasm.rs")]
 #[cfg_attr(windows, path = "map_windows.rs")]
 mod imp;
 

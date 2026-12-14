@@ -31,24 +31,38 @@
 //!   stream.rs    a private segment over QEMU's `-netdev stream` framing
 //!   telnet.rs    telnet option negotiation for the monitor/serial consoles
 
+#[cfg(not(target_family = "wasm"))]
 mod engine;
+#[cfg(target_family = "wasm")]
+#[path = "engine_wasm.rs"]
+mod engine;
+#[cfg(not(target_family = "wasm"))]
 mod fwd;
 mod frag;
+#[cfg(not(target_family = "wasm"))]
 mod host_dns;
 mod link;
+#[cfg(not(target_family = "wasm"))]
 mod nat_icmp;
+#[cfg(not(target_family = "wasm"))]
 mod nat_tcp;
+#[cfg(not(target_family = "wasm"))]
 mod nat_udp;
+#[cfg(not(target_family = "wasm"))]
 #[cfg_attr(not(feature = "pcap"), allow(dead_code))]
 mod nfs_pcap;
 #[cfg(feature = "pcap")]
 pub mod net_pcap;
 pub mod nfsudp;
 pub mod packet;
+#[cfg(not(target_family = "wasm"))]
 mod portmap;
+#[cfg(not(target_family = "wasm"))]
 mod rsh;
+#[cfg(not(target_family = "wasm"))]
 mod services;
 pub mod stream;
+#[cfg(not(target_family = "wasm"))]
 mod tcp;
 pub mod wake;
 pub mod telnet;

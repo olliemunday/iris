@@ -26,8 +26,11 @@ use crate::video_source::{Field, FieldParity, VideoSource, VideoStandard};
 #[cfg(target_os = "linux")]
 #[path = "camera_v4l.rs"]
 mod backend;
-#[cfg(not(target_os = "linux"))]
+#[cfg(all(not(target_os = "linux"), not(target_family = "wasm")))]
 #[path = "camera_nokhwa.rs"]
+mod backend;
+#[cfg(target_family = "wasm")]
+#[path = "camera_wasm.rs"]
 mod backend;
 
 // ─── Shared frame slot ───────────────────────────────────────────────────────

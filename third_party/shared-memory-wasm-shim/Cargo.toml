@@ -1,0 +1,7 @@
+[package]
+name = "shared-memory-wasm-shim"
+version = "0.13.0"
+edition = "2021"
+license = "MIT"
+
+[dependencies]

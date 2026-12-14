@@ -1,0 +1,7 @@
+[package]
+name = "winit-wasm-shim"
+version = "0.30.13"
+edition = "2021"
+license = "Apache-2.0"
+
+[dependencies]

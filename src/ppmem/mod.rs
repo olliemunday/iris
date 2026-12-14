@@ -10,6 +10,10 @@
 //! Full design and rationale: `docs/ppmem-design.md`.
 //! Verified platform findings: `clanker/build/mmap-rs-fixed-address-aliasing.md`.
 
+#[cfg(not(target_family = "wasm"))]
+pub mod devmap;
+#[cfg(target_family = "wasm")]
+#[path = "devmap_flat.rs"]
 pub mod devmap;
 pub mod map;
 #[allow(clippy::module_inception)]

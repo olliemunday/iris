@@ -76,6 +76,12 @@ pub fn is_embedded_keyword(prom: &str) -> bool {
 /// left at its default, `prom.bin` or the file name the machine's releases shipped
 /// under if one is in the working directory; else the PROM built into iris.
 pub fn resolve(profile: crate::config::MachineProfile, prom: &str, payload_limit: usize) -> Result<Loaded, String> {
+    // wasm: the host page hands the PROM in as bytes (`wasm_host::set_prom`).
+    #[cfg(target_family = "wasm")]
+    if let Some(bytes) = crate::wasm_host::prom() {
+        let bytes = decode(&bytes, payload_limit).map_err(|e| format!("PROM image: {e}"))?;
+        return Ok(Loaded { bytes, source: None });
+    }
     let implicit: Vec<&str> = std::iter::once(crate::config::DEFAULT_PROM).chain(profile.release_prom_file()).collect();
     resolve_with(profile.embedded_prom(), prom, &implicit, payload_limit)
 }
